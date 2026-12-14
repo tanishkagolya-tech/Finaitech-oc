@@ -1,0 +1,46 @@
+Bitcoin: A Peer-to-Peer Electronic Cash System (Satoshi Nakamoto, 2008) — Summary
+
+Abstract. A purely peer-to-peer version of electronic cash would allow online
+payments to be sent directly from one party to another without going through a
+financial institution. Digital signatures provide part of the solution, but the
+benefits are lost if a trusted third party is still required to prevent double-spending.
+
+Introduction. Commerce on the Internet has come to rely almost exclusively on
+financial institutions serving as trusted third parties to process electronic
+payments. While the system works well enough for most transactions, it still
+suffers from the inherent weaknesses of the trust based model.
+
+Solution. The network timestamps transactions by hashing them into an ongoing
+chain of hash-based proof-of-work, forming a record that cannot be changed
+without redoing the proof-of-work. The longest chain serves as proof of the
+sequence of events witnessed.
+
+Incentive. By convention, the first transaction in a block is a special
+transaction that starts a new coin in its owner's circle. This adds an incentive
+for nodes to support the network and provides a way to initially distribute coins
+into circulation, since there is no central authority to issue them. The steady
+addition of a constant amount of new coins is analogous to gold miners expending
+resources to bring new gold into circulation. In our case, it is CPU time and
+electricity that is expended.
+
+The incentive may also help encourage nodes to stay honest. If a greedy attacker
+were able to assemble more CPU power than all the honest nodes, they would have
+to choose between using it to defraud people by stealing back their payments, or
+using it to generate new coins. They ought to find it more profitable to play by
+the rules.
+
+Privacy. The traditional banking model achieves a level of privacy by limiting
+access to information to the parties involved and a trusted third party.
+Confirmation of a transaction as not occurring would need to be publicly
+announced. We need a way for the payee to know that no previous owner has spent
+the coin, while keeping the previous owners anonymous as much as possible.
+
+Conclusion. We have proposed a system for electronic transactions without
+relying on trust. We first outlined the problem of double-spending using an
+information-theoretic approach based on a trusted coin mint. The proposed
+solution begins with a coin generated from a digital signature. This signature
+prevents skimming, but the complete problem of double-spending remains without a
+tracer. The proposed solution uses a peer-to-peer network in which nodes
+collect, sign, and timestamp transactions. The proof-of-work chain protects
+against rewriting history. The network is robust in its unstructured simplicity.
+Nodes work simultaneously with little coordination.

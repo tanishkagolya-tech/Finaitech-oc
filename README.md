@@ -88,59 +88,116 @@ python src/setup_db.py
 
 ## Week-by-Week Progress
 
-- [x] **Week 1**: Setup, data collection, SQL
-- [ ] **Week 2**: EDA and statistics for finance
-- [ ] **Week 3**: Fraud detection baseline
-- [ ] **Week 4**: Explainability and anomaly detection
-- [ ] **Week 5**: Volatility forecasting (stretch)
-- [ ] **Week 6**: Regimes and risk metrics (stretch)
-- [ ] **Week 7**: News sentiment with FinBERT
-- [ ] **Week 8**: RAG Part 1 - Retrieval
-- [ ] **Week 9**: RAG Part 2 - Generation and guardrails
-- [ ] **Week 10**: Analyst agent
-- [ ] **Week 11**: Backend, MLOps and dashboard
-- [ ] **Week 12**: Deploy and interview readiness
+- [x] **Week 1**: Setup, data collection, SQL (20 queries)
+- [x] **Week 2**: EDA and statistics for finance (2 notebooks, 6 insights)
+- [x] **Week 3**: Fraud detection baseline (LogReg/RF/GBM, PR-AUC)
+- [x] **Week 4**: Explainability (permutation importance) + Isolation Forest
+- [x] **Week 5**: Volatility forecasting vs naive baselines (walk-forward)
+- [x] **Week 6**: Regimes (KMeans) + VaR/Sharpe/drawdown in `src/risk.py`
+- [x] **Week 7**: Sentiment (lexicon + TF-IDF; FinBERT code complete, needs torch)
+- [x] **Week 8**: RAG retrieval (vector/BM25/hybrid, hit@5 + MRR)
+- [x] **Week 9**: RAG generation + guardrails (advice refusal, citations)
+- [x] **Week 10**: Analyst agent (tool-calling loop, 15/15 tests pass)
+- [x] **Week 11**: FastAPI + Docker + Streamlit + 15 pytest tests (all pass)
+- [x] **Week 12**: CI (GitHub Actions), notebooks, this README
 
-## Results
+## Results (measured on dev synthetic data — see Limitations)
 
-*Results tables will be populated as each week completes. Every claim includes a baseline comparison.*
+### Fraud Detection (Weeks 3–4) — test set, 17 positives
+| Model | PR-AUC | ROC-AUC | Precision | Recall |
+|-------|--------|---------|-----------|--------|
+| Logistic Regression | **0.976** | 1.000 | 1.000 | 0.882 |
+| LogReg (balanced) | 0.958 | 1.000 | 0.586 | 1.000 |
+| Random Forest | 0.788 | 0.998 | 1.000 | 0.118 |
+| RF (balanced) | 0.962 | 1.000 | 1.000 | 0.412 |
+| HistGBM | 0.300 | 0.769 | 0.368 | 0.412 |
+| HistGBM (balanced) | 0.767 | 0.940 | 0.500 | 0.824 |
+| Isolation Forest (unsupervised) | 0.028 | 0.927 | 0.000 | 0.000 |
 
-### Fraud Detection (Week 3-4)
-| Model | PR-AUC | Precision | Recall | F1 |
-|-------|--------|-----------|--------|----|
-| Logistic Regression (baseline) | - | - | - | - |
-| Random Forest | - | - | - | - |
-| XGBoost | - | - | - | - |
+Cost-optimal threshold (missed fraud = 100× false alarm): **0.04** → cost 10 vs 200 at 0.5. Always-legit accuracy = 99.79% while catching nothing.
 
-### Volatility Forecasting (Week 5)
-| Model | RMSE | MAE | vs Naive |
-|-------|------|-----|----------|
-| Naive (yesterday) | - | - | baseline |
-| Rolling Std | - | - | - |
-| GARCH | - | - | - |
-| XGBoost | - | - | - |
+### Volatility Forecasting (Week 5) — walk-forward, RMSE vs naive
+| Model | BTC RMSE | vs naive | ETH RMSE | vs naive |
+|-------|----------|----------|----------|----------|
+| Naive (yesterday) | 0.02220 | baseline | 0.02478 | baseline |
+| Rolling 30d std | 0.01621 | −27.0% | 0.01799 | −27.4% |
+| EWMA | 0.01608 | −27.6% | 0.01787 | −27.9% |
+| GARCH(1,1) | 0.01612 | −27.4% | 0.01799 | −27.4% |
+| GBM + lags | 0.01936 | −12.8% | 0.01993 | −19.6% |
 
-### Sentiment (Week 7)
-| Model | Accuracy | F1 |
-|-------|----------|----|
-| VADER (baseline) | - | - |
-| TF-IDF + LogReg | - | - |
-| FinBERT | - | - |
+Honest conclusion: smoothing methods beat naive by ~27%; GARCH/EWMA/rolling differ by <1% — the ML lag model adds nothing here.
 
-### RAG Retrieval (Week 8)
+### Risk Metrics (Week 6)
+| Metric | BTC | ETH |
+|--------|-----|-----|
+| VaR 95% (daily) | 3.79% | 3.86% |
+| Sharpe | 0.507 | 0.361 |
+| Max drawdown | −59.2% | −91.5% |
+| Ann. volatility | 51.3% | 58.3% |
+
+### Sentiment (Week 7) — 55 labeled headlines (template dev set)
+| Model | Accuracy | Macro-F1 |
+|-------|----------|----------|
+| Lexicon (mini-VADER) | 0.964 | 0.961 |
+| TF-IDF + LogReg (5-fold CV) | 0.855 | — |
+| FinBERT | code complete; needs `pip install transformers torch` (~2GB) |
+
+Sentiment → next-day volatility correlation: **r = 0.05 (no relationship)** — reported honestly. Lexicon accuracy is inflated because templates contain lexicon words; TF-IDF CV (0.855) is the more credible estimate.
+
+### RAG (Weeks 8–9) — 30 questions, 5 documents / 20 chunks
 | Method | Hit@5 | MRR |
 |--------|-------|-----|
-| Vector only | - | - |
-| BM25 only | - | - |
-| Hybrid | - | - |
+| TF-IDF vector | 1.000 | 0.983 |
+| BM25 | 1.000 | 1.000 |
+| Hybrid (RRF) | 1.000 | 1.000 |
+
+Small corpus inflates these numbers; methodology (metrics, fusion, citations) is the deliverable. Guardrails: 6/6 tests pass (advice refused, educational allowed).
+
+### Agent (Week 10)
+15/15 test questions pass: correct tool routing, advice blocked, numbers only from tools.
 
 ## Limitations
 
+- **Synthetic dev data**: prices are GARCH-simulated and fraud data is generated with planted shifts (real Kaggle PR-AUC ≈ 0.85 vs 0.98 here). Swap in yfinance + Kaggle for final numbers — pipeline is identical (`src/download_data.py`, needs `pip install yfinance`).
+- **Dependency substitutions** (local disk constraints, documented in DECISION_LOG.md): HistGradientBoosting for XGBoost, permutation importance for SHAP, TF-IDF vectors for dense embeddings, KMeans for HMM, mini-lexicon for VADER, extractive generation for LLM. Each has a marked swap-in point.
 - Fraud dataset is synthetic/historical; real-world fraud patterns evolve
 - Crypto markets are highly volatile and non-stationary; volatility forecasts have wide uncertainty
-- Sentiment correlation with markets does not imply causation
-- RAG quality depends on document corpus coverage
+- Sentiment template accuracy is inflated (lexicon words in templates); TF-IDF CV is the credible estimate
+- RAG corpus is small (5 docs) — retrieval metrics are optimistic
 - LLM may hallucinate despite guardrails; always verify citations
+
+## Running the API & Dashboard
+
+```bash
+# API (FastAPI)
+uvicorn api.main:app --host 0.0.0.0 --port 8000
+# Endpoints: GET /health, GET /risk?symbol=BTC-USD, POST /fraud/score, POST /sentiment, POST /ask
+
+# Dashboard (Streamlit)
+streamlit run dashboard.py
+
+# Tests
+python -m pytest tests/ -q
+
+# Docker
+docker build -t finsight-ai .
+docker run -p 8000:8000 finsight-ai
+```
+
+## Reproducing Results
+
+```bash
+python src/generate_synthetic_data.py   # BTC/ETH prices
+python src/regen_fraud_data.py          # fraud transactions
+python src/setup_db.py                  # SQLite
+python src/eda_week2.py                 # Week 2 stats + charts
+python src/fraud_week34.py              # Weeks 3-4 models
+python src/volatility_week5.py          # Week 5 forecasts
+python src/risk_week6.py                # Week 6 risk metrics
+python src/sentiment_week7.py           # Week 7 sentiment
+python src/rag_week89.py                # Weeks 8-9 RAG eval
+python src/agent_week10.py              # Week 10 agent tests
+```
 
 ## License
 

@@ -1,0 +1,63 @@
+{
+  "market": [
+    {
+      "symbol": "BTC-USD",
+      "n": 1826,
+      "skew": 0.63,
+      "excess_kurtosis": 11.87,
+      "jb_p": 0.0,
+      "adf_price_p": 0.114,
+      "adf_ret_p": 0.0,
+      "acf_sq_lag1": 0.185,
+      "lb_sq_p": 5.22e-126,
+      "beyond_3sigma_pct": 1.59,
+      "ann_vol": 0.46
+    },
+    {
+      "symbol": "ETH-USD",
+      "n": 1826,
+      "skew": -1.53,
+      "excess_kurtosis": 26.29,
+      "jb_p": 0.0,
+      "adf_price_p": 0.998,
+      "adf_ret_p": 0.0,
+      "acf_sq_lag1": 0.348,
+      "lb_sq_p": 3.71e-190,
+      "beyond_3sigma_pct": 1.53,
+      "ann_vol": 0.467
+    }
+  ],
+  "fraud": [
+    {
+      "total": 30000,
+      "fraud": 52,
+      "rate_pct": 0.173,
+      "always_legit_accuracy_pct": 99.827,
+      "ks_stat": 0.156,
+      "ks_p": 0.141,
+      "amount_auc": 0.519,
+      "top_features": [
+        [
+          "v19",
+          0.34
+        ],
+        [
+          "v9",
+          0.33
+        ],
+        [
+          "v6",
+          0.25
+        ],
+        [
+          "v27",
+          0.25
+        ],
+        [
+          "v10",
+          0.25
+        ]
+      ]
+    }
+  ]
+}

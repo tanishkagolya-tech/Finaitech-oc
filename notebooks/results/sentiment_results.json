@@ -1,0 +1,12 @@
+{
+  "n_headlines": 55,
+  "lexicon": {
+    "accuracy": 0.964,
+    "macro_f1": 0.961
+  },
+  "tfidf_logreg_cv_accuracy": 0.855,
+  "finbert": "code complete in src/sentiment.py; requires transformers+torch (~2GB), not installed on this machine (disk). Runs in Colab/HF Spaces.",
+  "sentiment_vs_nextday_vol_pearson": 0.053,
+  "abs_sentiment_vs_nextday_vol_pearson": 0.033,
+  "note": "Headlines are template-generated with known labels (dev set). Correlation != causation: sentiment may react to vol rather than cause it; tested |sentiment| channel as extreme news coincides with turbulent days."
+}

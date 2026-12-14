@@ -1,0 +1,72 @@
+{
+  "BTC-USD": {
+    "symbol": "BTC-USD",
+    "n": 1825,
+    "train_end": "2025-06-15",
+    "garch_params": {
+      "omega": 1.8124290041763533e-05,
+      "alpha": 0.1036173709780397,
+      "beta": 0.8818442905769086,
+      "persistence": 0.9855
+    },
+    "naive": {
+      "rmse": 0.0222,
+      "mae": 0.0156
+    },
+    "rolling30": {
+      "rmse": 0.01621,
+      "mae": 0.01203,
+      "vs_naive_rmse_pct": -27.0
+    },
+    "ewma": {
+      "rmse": 0.01608,
+      "mae": 0.01204,
+      "vs_naive_rmse_pct": -27.6
+    },
+    "garch11": {
+      "rmse": 0.01612,
+      "mae": 0.01224,
+      "vs_naive_rmse_pct": -27.4
+    },
+    "hgb_lags": {
+      "rmse": 0.01936,
+      "mae": 0.01402,
+      "vs_naive_rmse_pct": -12.8
+    }
+  },
+  "ETH-USD": {
+    "symbol": "ETH-USD",
+    "n": 1825,
+    "train_end": "2025-06-15",
+    "garch_params": {
+      "omega": 9.943839615743763e-07,
+      "alpha": 0.08487992555792345,
+      "beta": 0.9141200436578332,
+      "persistence": 0.999
+    },
+    "naive": {
+      "rmse": 0.02478,
+      "mae": 0.01671
+    },
+    "rolling30": {
+      "rmse": 0.01799,
+      "mae": 0.0125,
+      "vs_naive_rmse_pct": -27.4
+    },
+    "ewma": {
+      "rmse": 0.01787,
+      "mae": 0.01255,
+      "vs_naive_rmse_pct": -27.9
+    },
+    "garch11": {
+      "rmse": 0.01799,
+      "mae": 0.01271,
+      "vs_naive_rmse_pct": -27.4
+    },
+    "hgb_lags": {
+      "rmse": 0.01993,
+      "mae": 0.0136,
+      "vs_naive_rmse_pct": -19.6
+    }
+  }
+}

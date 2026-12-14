@@ -1,0 +1,33 @@
+Financial Machine Learning: Imbalanced Classification and Evaluation (Technical Note)
+
+Class imbalance. When the positive class prevalence is below 1%, accuracy is
+dominated by the majority class. A classifier that always predicts the majority
+achieves 99%+ accuracy while detecting nothing. Precision-recall AUC (PR-AUC)
+is the appropriate primary metric because it focuses on the minority class.
+
+Precision-recall tradeoff. Raising the decision threshold increases precision
+(fewer false alarms) but decreases recall (more missed fraud). The operating
+point should be chosen by business cost: the cost of a missed fraud (chargeback,
+investigation) typically far exceeds the cost of a false alarm (manual review),
+so thresholds below 0.5 are common.
+
+Resampling discipline. Synthetic oversampling (SMOTE) or random oversampling
+must be applied inside the training fold only. Resampling before splitting
+leaks test information into training (near-duplicate synthetic points derived
+from test rows), inflating validation metrics.
+
+Class weights alternative. Balanced class weights reweight the loss function
+without generating synthetic data. Empirically, the two approaches perform
+similarly; class weights are simpler and avoid SMOTE's interpolation artifacts
+in high-dimensional feature spaces.
+
+Explainability. Model risk teams require reasons for adverse decisions. SHAP
+values decompose predictions into per-feature contributions satisfying local
+accuracy and consistency. Global SHAP summaries identify the features driving
+the model; local explanations justify individual decisions.
+
+Time-series validation. For market data, random shuffling leaks future into
+training. Walk-forward validation respects temporal order: train on the past,
+test on the future, roll forward. Volatility forecasting is evaluated against
+naive baselines (yesterday's volatility, rolling standard deviation) with
+RMSE/MAE; models that fail to beat naive baselines must be reported honestly.

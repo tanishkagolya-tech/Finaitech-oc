@@ -1,0 +1,29 @@
+Risk Management in Cryptocurrency Markets (Exchange Risk Documentation Summary)
+
+Volatility. Cryptocurrency prices exhibit volatility several times that of
+equities. Bitcoin's annualized volatility has historically ranged between 40%
+and 100%, with daily moves beyond 10% occurring multiple times per year.
+Risk managers therefore use wider confidence intervals and shorter lookback
+windows than in traditional markets.
+
+Value at Risk in crypto. Historical-simulation VaR at 95% confidence has
+typically been 3-5% daily for BTC and higher for smaller-cap assets. VaR's
+weakness is that it says nothing about losses beyond the quantile; expected
+shortfall (CVaR) addresses this by averaging tail losses.
+
+Drawdowns. Bitcoin has experienced peak-to-trough drawdowns exceeding 70%
+multiple times. Maximum drawdown is a critical metric for position sizing:
+a 50% loss requires a 100% gain to recover.
+
+Liquidity risk. Order-book depth varies dramatically across exchanges and time
+of day. Large orders can move prices materially (market impact). Slippage
+assumptions in backtests must reflect realistic depth.
+
+Operational risk. Exchange outages, custody failures, smart-contract bugs, and
+bridge exploits have caused losses exceeding market-risk losses in several
+incidents. Counterparty due diligence is essential.
+
+Fraud risk. Transaction monitoring systems flag anomalous patterns: velocity
+checks (many transactions in short windows), structuring (splitting amounts to
+evade thresholds), and exposure to sanctioned addresses. Imbalanced-learning
+techniques are required because fraud prevalence is typically below 1%.

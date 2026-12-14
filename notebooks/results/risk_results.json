@@ -1,0 +1,66 @@
+{
+  "BTC-USD": {
+    "var_95_pct": 3.79,
+    "var_99_pct": 7.32,
+    "sharpe": 0.507,
+    "ann_vol_pct": 51.3,
+    "max_drawdown": {
+      "max_drawdown_pct": -59.18,
+      "peak_date": "2024-11-10",
+      "trough_date": "2026-09-23",
+      "current_drawdown_pct": -34.96
+    },
+    "regimes": {
+      "calm": {
+        "days": 139,
+        "share_pct": 7.7,
+        "mean_ann_vol_pct": 66.0,
+        "mean_daily_return_pct": 0.576
+      },
+      "normal": {
+        "days": 1385,
+        "share_pct": 77.1,
+        "mean_ann_vol_pct": 37.2,
+        "mean_daily_return_pct": 0.003
+      },
+      "turbulent": {
+        "days": 272,
+        "share_pct": 15.1,
+        "mean_ann_vol_pct": 80.6,
+        "mean_daily_return_pct": 0.267
+      }
+    }
+  },
+  "ETH-USD": {
+    "var_95_pct": 3.86,
+    "var_99_pct": 7.26,
+    "sharpe": 0.361,
+    "ann_vol_pct": 58.3,
+    "max_drawdown": {
+      "max_drawdown_pct": -91.47,
+      "peak_date": "2022-02-01",
+      "trough_date": "2022-12-10",
+      "current_drawdown_pct": -11.79
+    },
+    "regimes": {
+      "calm": {
+        "days": 96,
+        "share_pct": 5.3,
+        "mean_ann_vol_pct": 152.2,
+        "mean_daily_return_pct": -1.023
+      },
+      "normal": {
+        "days": 1681,
+        "share_pct": 93.6,
+        "mean_ann_vol_pct": 39.5,
+        "mean_daily_return_pct": 0.104
+      },
+      "turbulent": {
+        "days": 19,
+        "share_pct": 1.1,
+        "mean_ann_vol_pct": 148.6,
+        "mean_daily_return_pct": 0.726
+      }
+    }
+  }
+}

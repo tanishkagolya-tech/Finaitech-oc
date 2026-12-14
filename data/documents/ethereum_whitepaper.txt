@@ -1,0 +1,33 @@
+Ethereum Whitepaper Summary (Vitalik Buterin, 2013-2014)
+
+Motivation. Bitcoin showed that blockchains can maintain a decentralized
+consensus over a shared ledger. Ethereum generalizes this idea: instead of a
+currency-specific ledger, Ethereum provides a general-purpose, Turing-complete
+blockchain on which arbitrary programs (smart contracts) can run.
+
+Key idea. A next-generation smart contract and decentralized application
+platform. Ethereum's core innovation is the Ethereum Virtual Machine (EVM), a
+stack-based virtual machine executed by every node, enabling developers to run
+arbitrary code with consensus guarantees.
+
+Accounts. Ethereum has two account types: externally owned accounts (EOAs),
+controlled by private keys, and contract accounts, controlled by their code.
+Both can send transactions and hold ether.
+
+Transactions and gas. Every transaction specifies a gas limit and gas price.
+Gas meters computation to prevent denial-of-service attacks and compensate
+validators. If execution exceeds the gas limit, the transaction reverts but the
+fee is still paid.
+
+Censorship resistance and generality. Unlike Bitcoin Script, Ethereum's language
+is Turing-complete, supporting conditional logic, loops, and complex financial
+instruments such as derivatives, prediction markets, and decentralized exchanges.
+
+Subcurrency and financial applications. The whitepaper describes sub-currencies
+(representing assets like shares or property), financial derivatives, savings
+wallets with two-of-three multi-signature recovery, and decentralized autonomous
+organizations (DAOs) governed entirely by smart-contract rules encoded on-chain.
+
+Limitations discussed. Scalability, the cost of computation on-chain, and the
+need for state rent are acknowledged. The design trades throughput for
+programmability and censorship resistance.

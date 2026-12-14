@@ -1,0 +1,10 @@
+
+Backtest pitfalls (Week 6 note):
+1. Look-ahead bias: using data not available at decision time
+   (e.g., adjusting returns with future volatility = leakage).
+2. Survivorship bias: only studying assets that survived (dead coins excluded).
+3. Overfitting: tuning parameters on the test period; with 100s of configs,
+   a 'winning' backtest is expected by chance alone.
+4. Walk-forward discipline: train on past, test on future, roll forward —
+   implemented in src/volatility_week5.py.
+5. Non-stationarity: crypto regimes shift; past vol relationships decay.

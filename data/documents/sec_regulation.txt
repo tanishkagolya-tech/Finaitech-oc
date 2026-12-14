@@ -1,0 +1,21 @@
+SEC Guidance on Digital Asset Securities (Summary)
+
+The U.S. Securities and Exchange Commission applies the Howey test to determine
+whether a digital asset is an investment contract and therefore a security.
+An investment contract exists if there is an investment of money in a common
+enterprise with an expectation of profits derived from the efforts of others.
+
+Key regulatory points:
+1. Issuers offering securities must register offerings or qualify for an
+   exemption. Many token offerings have been found to be unregistered securities.
+2. Exchanges facilitating trading of securities must register as national
+   securities exchanges or operate under an exemption (e.g., ATS).
+3. Fraud and manipulation in crypto markets fall under existing anti-fraud
+   authority; enforcement actions have targeted misleading promotional claims.
+4. Investor education: the SEC warns that crypto assets are volatile, markets
+   operate 24/7 without circuit breakers, and investors may lose their entire
+   investment. Platforms may lack the protections of regulated securities markets.
+
+For project purposes: FinSight AI is an analysis tool. It does not offer,
+recommend, or facilitate the purchase or sale of any security or crypto asset.
+Content herein is educational and does not constitute investment advice.

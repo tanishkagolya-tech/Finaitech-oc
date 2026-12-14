@@ -1,0 +1,29 @@
+Bitcoin (BTC) Overview
+
+Definition. Bitcoin (BTC) is a decentralized digital currency and
+peer-to-peer electronic cash system created in 2008 by the pseudonymous
+Satoshi Nakamoto. BTC is the native cryptocurrency of the Bitcoin
+network: it is the unit users send and receive, and the asset paid to
+miners who secure the network. Unlike conventional currencies, Bitcoin
+has no central bank or issuer, and no single company controls it.
+
+How it works. Bitcoin transactions are recorded on a public ledger
+called the blockchain, a chain of blocks maintained jointly by
+thousands of independent nodes. Transactions are broadcast to the
+network, grouped into blocks, and validated through proof-of-work
+mining, in which miners compete to solve a cryptographic puzzle. Once
+a block is accepted, its transactions become part of the permanent
+record and cannot easily be altered.
+
+Supply. The Bitcoin protocol issues new BTC to miners as a reward for
+securing the network, and the total supply is capped at 21 million
+coins. New issuance follows a fixed schedule that halves roughly every
+four years, so no authority can create BTC at will. This fixed supply
+is a central part of Bitcoin's design.
+
+Properties and uses. Because anyone can run a node and transfers do
+not require a bank or payment processor, Bitcoin enables sending value
+directly between parties worldwide. Bitcoin is primarily held as an
+investment asset, but its price is highly volatile compared with
+traditional currencies, which is why risk metrics such as volatility
+and Value at Risk matter when analyzing BTC markets.

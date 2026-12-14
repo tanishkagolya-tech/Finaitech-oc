@@ -21,7 +21,7 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).parent))
 from paths import DB_PATH, MODEL_PATH, DOCS_DIR  # noqa: E402
 from risk import historical_var, sharpe_ratio, detect_regimes, regime_summary  # noqa: E402
-from rag import DocumentStore, guardrail_check, DISCLAIMER
+from rag import DocumentStore, guardrail_check, snippet_text, DISCLAIMER
 from sentiment import LexiconScorer
 
 # Load fraud model lazily (joblib pickle from Week 3-4)
@@ -74,13 +74,50 @@ def tool_get_sentiment(headlines: list[str]) -> dict:
     return {"n_headlines": len(headlines), "avg_compound": round(avg, 3), "label": label}
 
 
+_QUERY_EXPANSIONS = {
+    "eth": "ethereum ether",
+    "ethereum": "eth ether",
+    "ether": "ethereum eth",
+    "btc": "bitcoin",
+    "bitcoin": "btc",
+}
+
+
+def _expand_query_terms(query: str) -> list[str]:
+    tokens = re.findall(r"[a-z0-9]+", query.lower())
+    terms = list(tokens)
+    for tok in tokens:
+        terms += _QUERY_EXPANSIONS.get(tok, "").split()
+    return terms
+
+
+_STOPWORDS = {
+    "what", "is", "the", "a", "an", "do", "does", "how", "why", "in", "on",
+    "of", "to", "and", "or", "are", "was", "were", "be", "been", "it", "its",
+    "this", "that", "these", "those", "for", "with", "as", "at", "by", "from",
+    "can", "could", "should", "will", "would", "explain", "tell", "me",
+    "please", "about",
+}
+
+
 def tool_search_documents(query: str, k: int = 3) -> list[dict]:
     if not hasattr(tool_search_documents, "_store"):
         store = DocumentStore()
         for fp in sorted(DOCS_DIR.glob("*.txt")):
             store.add_documents([(fp.read_text(encoding="utf-8"), fp.stem)])
         tool_search_documents._store = store
-    return tool_search_documents._store.search(query, k=k, method="hybrid")
+    # Strip stop words so they can't satisfy the relevance guard or swamp
+    # BM25 (e.g. "is" appears in nearly every chunk).
+    terms = [t for t in _expand_query_terms(query) if t not in _STOPWORDS]
+    if not terms:
+        terms = _expand_query_terms(query)
+    res = tool_search_documents._store.search(" ".join(terms), k=k, method="hybrid")
+    # Relevance guard: drop chunks sharing no term with the (expanded) query.
+    # With zero vocabulary overlap TF-IDF/BM25 score everything 0 and the
+    # hybrid ranker returns arbitrary chunks (e.g. "eth" never appears in
+    # the docs, which say "Ethereum"/"ether").
+    return [r for r in res
+            if any(re.search(rf"\b{re.escape(t)}\b", r["text"].lower()) for t in terms)]
 
 
 def tool_score_transaction(features: dict) -> dict:
@@ -169,9 +206,11 @@ def answer_question(question: str) -> dict:
             lines.append(f"News sentiment (n={obs['n_headlines']}): {obs['label']} "
                          f"(avg compound {obs['avg_compound']}).")
         elif name == "search_documents":
+            if not obs:
+                lines.append("No relevant document found in the knowledge base "
+                             "for this question.")
             for r in obs[:2]:
-                snippet = " ".join(r["text"].split())[:220]
-                lines.append(f"{snippet} {r['citation']}")
+                lines.append(f"{snippet_text(r['text'], 220)} {r['citation']}")
         elif name == "score_transaction":
             lines.append(obs["note"])
 

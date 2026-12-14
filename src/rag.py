@@ -22,6 +22,18 @@ DISCLAIMER = ("Disclaimer: FinSight AI is an analysis and learning tool, not "
               "investment advice. It does not predict prices or recommend "
               "buying or selling any asset.")
 
+
+def snippet_text(text: str, limit: int = 350) -> str:
+    """Collapse whitespace and truncate at a sentence/word boundary (no mid-word cuts)."""
+    text = " ".join(text.split())
+    if len(text) <= limit:
+        return text
+    cut = text[:limit]
+    sentence_end = cut.rfind(". ")
+    if sentence_end >= limit * 0.5:
+        return cut[:sentence_end + 1]
+    return cut[:cut.rfind(" ")] + "..."
+
 _ADVICE_PATTERNS = [
     r"should i (buy|sell|invest)",
     r"will (bitcoin|btc|ethereum|eth) (go up|rise|crash|reach)",
@@ -64,12 +76,18 @@ def chunk_text(text: str, source: str, chunk_size: int = 800,
         else:
             if buf:
                 chunks.append(buf)
-            # carry overlap tail
+            # carry overlap tail, starting at a word boundary (no mid-word cuts)
             tail = buf[-overlap:] if overlap else ""
+            if " " in tail:
+                tail = tail[tail.find(" ") + 1:]
             buf = (tail + "\n" + p).strip() if tail else p
             while len(buf) > chunk_size * 1.5:  # very long paragraph: hard split
-                chunks.append(buf[:chunk_size])
-                buf = buf[chunk_size - overlap:]
+                piece = buf[:chunk_size]
+                if " " in piece:
+                    piece = piece[:piece.rfind(" ")]
+                chunks.append(piece)
+                rest = buf[chunk_size - overlap:]
+                buf = rest[rest.find(" ") + 1:] if " " in rest else rest
     if buf:
         chunks.append(buf)
     return [Chunk(text=c, source=source, chunk_id=i) for i, c in enumerate(chunks)]
@@ -184,7 +202,7 @@ def generate_answer(question: str, retrieved: list[dict]) -> str:
                 "question. " + DISCLAIMER)
     parts = []
     for r in retrieved[:3]:
-        snippet = " ".join(r["text"].split())[:350]
+        snippet = snippet_text(r["text"], 350)
         parts.append(f"{snippet} {r['citation']}")
     answer = "Based on the retrieved documents:\n\n" + "\n\n".join(parts)
     return answer + "\n\n" + DISCLAIMER

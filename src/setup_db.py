@@ -94,56 +94,6 @@ def create_database(db_path="data/finsight.db"):
     return conn
 
 
-def load_prices(conn):
-    """Load BTC/ETH price data from CSV into prices table."""
-    data_dir = Path("data/raw")
-    
-    for symbol in ["BTC-USD", "ETH-USD"]:
-        filename = f"{symbol.replace('-', '_')}_daily.csv"
-        filepath = data_dir / filename
-        
-        if not filepath.exists():
-            print(f"  Warning: {filepath} not found, skipping {symbol}")
-            continue
-        
-        df = pd.read_csv(filepath)
-        print(f"  Loading {symbol}: {len(df)} rows...")
-        
-        # Standardize columns
-        df = df.rename(columns={
-            'Date': 'date', 'date': 'date',
-            'Open': 'open', 'open': 'open',
-            'High': 'high', 'high': 'high',
-            'Low': 'low', 'low': 'low',
-            'Close': 'close', 'close': 'close',
-            'Volume': 'volume', 'volume': 'volume',
-            'Dividends': 'dividends', 'dividends': 'dividends',
-            'Stock Splits': 'stock_splits', 'stock_splits': 'stock_splits',
-        })
-        
-        # Ensure required columns exist
-        for col in ['dividends', 'stock_splits']:
-            if col not in df.columns:
-                df[col] = 0
-        
-        # Prepare for insertion
-        df['symbol'] = symbol
-        df['date'] = pd.to_datetime(df['date']).dt.strftime('%Y-%m-%d')
-        
-        columns = ['symbol', 'date', 'open', 'high', 'low', 'close', 'volume', 'dividends', 'stock_splits']
-        df_insert = df[columns]
-        
-        # Insert with REPLACE to handle duplicates
-        df_insert.to_sql('prices', conn, if_exists='replace', index=False, 
-                        schema=None) # This replaces table, we'll handle differently
-        
-        # Actually append (we already created table, so use append)
-        # First, clear and reload properly
-        # (The above replace is okay for initial load)
-    
-    print("  [OK] Prices loaded")
-
-
 def load_prices_append(conn):
     """Load prices using append mode (preserves schema)."""
     data_dir = Path("data/raw")
@@ -248,7 +198,8 @@ def verify_database(conn):
     cursor.execute("SELECT COUNT(*) as total, SUM(is_fraud) as fraud_count FROM transactions")
     row = cursor.fetchone()
     total, fraud = row
-    print(f"\nTransactions table: {total} rows, {fraud} fraud ({fraud/total*100:.3f}%)")
+    rate = (fraud / total * 100) if total else 0.0
+    print(f"\nTransactions table: {total} rows, {fraud} fraud ({rate:.3f}%)")
     
     # News & Documents (empty for now)
     cursor.execute("SELECT COUNT(*) FROM news")

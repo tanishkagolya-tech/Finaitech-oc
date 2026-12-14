@@ -17,6 +17,7 @@ from pydantic import BaseModel, Field
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 from agent import answer_question, tool_score_transaction  # noqa: E402
+from paths import DB_PATH  # noqa: E402
 from risk import (historical_var, sharpe_ratio, detect_regimes,  # noqa: E402
                   regime_summary, annualized_volatility)
 from sentiment import LexiconScorer  # noqa: E402
@@ -25,13 +26,16 @@ app = FastAPI(title="FinSight AI", version="1.0.0",
               description="Crypto & fintech risk intelligence. Analysis tool — not investment advice.")
 
 LEX = LexiconScorer()
-DB_PATH = os.getenv("FINSIGHT_DB", "data/finsight.db")
+_DB_HINT = ("Database not found. Run: python src/generate_synthetic_data.py "
+            "&& python src/regen_fraud_data.py && python src/setup_db.py")
 
 
 def _load_prices(symbol: str) -> pd.Series:
     import sqlite3
     if symbol not in ("BTC-USD", "ETH-USD"):
         raise HTTPException(400, "symbol must be BTC-USD or ETH-USD")
+    if not DB_PATH.exists():
+        raise HTTPException(503, _DB_HINT)
     conn = sqlite3.connect(DB_PATH)
     df = pd.read_sql(
         "SELECT date, close FROM prices WHERE symbol=? ORDER BY date",
@@ -64,6 +68,21 @@ class AskRequest(BaseModel):
     question: str = Field(..., min_length=1)
 
 
+@app.get("/")
+def root():
+    return {
+        "service": "finsight-ai",
+        "description": "Crypto & fintech risk intelligence — analysis tool, not investment advice.",
+        "endpoints": {
+            "GET /health": "liveness + disclaimer",
+            "GET /risk?symbol=BTC-USD": "VaR, Sharpe, annualized vol, current regime (BTC-USD | ETH-USD)",
+            "POST /fraud/score": "score a transaction {amount, v1..v28} -> fraud probability + flag",
+            "POST /sentiment": "score headline text {text} -> compound score + label",
+            "POST /ask": "analyst agent {question} -> cited, guard-railed answer",
+        },
+    }
+
+
 @app.get("/health")
 def health():
     return {"status": "ok", "service": "finsight-ai",
@@ -75,7 +94,7 @@ def fraud_score(req: FraudScoreRequest):
     try:
         return tool_score_transaction(req.to_features())
     except FileNotFoundError:
-        raise HTTPException(503, "Fraud model not trained yet (models/fraud_model.joblib missing)")
+        raise HTTPException(503, "Fraud model not trained yet. Run: python src/fraud_week34.py")
 
 
 @app.get("/risk")

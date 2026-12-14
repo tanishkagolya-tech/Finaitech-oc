@@ -15,13 +15,9 @@ jobs:
           python-version: "3.11"
       - name: Install dependencies
         run: |
-          pip install --upgrade pip
-          pip install pandas numpy scikit-learn scipy statsmodels joblib fastapi uvicorn pydantic httpx pytest plotly
-      - name: Generate dev data + database (synthetic, no secrets)
-        run: |
-          python src/generate_synthetic_data.py
-          python src/regen_fraud_data.py
-          python src/setup_db.py
-          python src/fraud_week34.py
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      # tests/conftest.py auto-generates the dev DB + a quick fraud model
+      # on a fresh checkout (no secrets, no manual data steps needed).
       - name: Run tests
         run: python -m pytest tests/ -q

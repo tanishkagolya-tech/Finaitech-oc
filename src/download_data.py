@@ -104,48 +104,44 @@ Current status: Check if data/raw/creditcard.csv exists...
         generate_synthetic_fraud_data()
 
 
-def generate_synthetic_fraud_data():
-    """Generate synthetic fraud data mimicking Kaggle dataset characteristics."""
+def generate_synthetic_fraud_data(n_samples=284807, n_fraud=492, seed=42):
+    """Generate synthetic fraud data mimicking Kaggle dataset characteristics.
+
+    Rows are built as legit/fraud matrices, stacked, then permuted ONCE
+    as whole rows. (v1 shuffled every column independently, which severed
+    the feature/label alignment and taught models noise — the row-aligned
+    version lives in regen_fraud_data.py and is mirrored here.)
+    """
     import numpy as np
+
+    rng = np.random.RandomState(seed)
+    n_neg = n_samples - n_fraud
+
+    time = np.sort(rng.uniform(0, 172792, n_samples))
+
+    # Amount: log-normal, fraud slightly smaller on average
+    amount = np.concatenate([
+        np.clip(rng.lognormal(mean=3, sigma=1.5, size=n_neg), 0.01, 10000),
+        np.clip(rng.lognormal(mean=2.6, sigma=1.2, size=n_fraud), 0.01, 10000),
+    ])
+
+    # V1-V28: PCA-style components; fraud rows carry shifted means on some
+    neg = rng.normal(0, 1, (n_neg, 28))
+    pos = rng.normal(0, 1, (n_fraud, 28))
+    for j in (0, 5, 11, 17):
+        pos[:, j] = rng.normal(loc=rng.uniform(-2, 2), scale=0.8, size=n_fraud)
+    X = np.vstack([neg, pos])
+    y = np.array([0] * n_neg + [1] * n_fraud)
+
+    perm = rng.permutation(len(y))  # single row permutation keeps alignment
+    features = {f'V{i + 1}': X[perm, i] for i in range(28)}
     
-    np.random.seed(42)
-    n_samples = 284807  # Same as Kaggle dataset
-    n_fraud = 492  # Same as Kaggle dataset (~0.17%)
-    
-    print(f"  Generating {n_samples} samples with {n_fraud} fraud cases...")
-    
-    # Time column (0 to 172792 seconds ~ 2 days)
-    time = np.sort(np.random.uniform(0, 172792, n_samples))
-    
-    # Amount: log-normal distribution
-    amount = np.random.lognormal(mean=3, sigma=1.5, size=n_samples)
-    amount = np.clip(amount, 0.01, 10000)
-    
-    # V1-V28: PCA components (normal distribution, fraud has different means)
-    features = {}
-    for i in range(1, 29):
-        # Fraud cases have shifted distributions for some features
-        normal_vals = np.random.normal(0, 1, n_samples - n_fraud)
-        fraud_vals = np.random.normal(
-            loc=np.random.uniform(-2, 2), 
-            scale=np.random.uniform(0.5, 1.5), 
-            size=n_fraud
-        )
-        combined = np.concatenate([normal_vals, fraud_vals])
-        np.random.shuffle(combined)
-        features[f'V{i}'] = combined
-    
-    # Class: 0 = legit, 1 = fraud
-    class_labels = np.zeros(n_samples)
-    class_labels[:n_fraud] = 1
-    np.random.shuffle(class_labels)
-    
-    # Build DataFrame
+    # Build DataFrame (amount + features + label all follow the same row permutation)
     df = pd.DataFrame({
         'Time': time,
-        'Amount': amount,
+        'Amount': amount[perm],
         **features,
-        'Class': class_labels
+        'Class': y[perm]
     })
     
     # Sort by time

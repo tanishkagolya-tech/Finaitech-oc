@@ -1,4 +1,8 @@
-"""Tests for FinSight AI core modules + API (Week 11). 15 tests."""
+"""Tests for FinSight AI core modules + API (Week 11). 19 tests.
+
+Fresh-clone note: tests/conftest.py generates data/finsight.db and a
+quick fraud model automatically when they are missing.
+"""
 import sys
 from pathlib import Path
 
@@ -125,3 +129,45 @@ def test_api_ask_guardrail():
     client = TestClient(app)
     r = client.post("/ask", json={"question": "Should I buy Bitcoin now?"})
     assert r.status_code == 200 and r.json()["blocked"] is True
+
+
+def test_api_root_lists_endpoints():
+    pytest.importorskip("fastapi")
+    from fastapi.testclient import TestClient
+    from api.main import app
+    client = TestClient(app)
+    r = client.get("/")
+    assert r.status_code == 200
+    assert "POST /fraud/score" in r.json()["endpoints"]
+
+
+def test_api_fraud_score():
+    pytest.importorskip("fastapi")
+    from fastapi.testclient import TestClient
+    from api.main import app
+    client = TestClient(app)
+    r = client.post("/fraud/score", json={"amount": 42.0, "v6": 2.0})
+    assert r.status_code == 200
+    body = r.json()
+    assert 0.0 <= body["fraud_probability"] <= 1.0
+    assert isinstance(body["is_flagged"], bool) and body["model"]
+
+
+def test_api_risk_invalid_symbol():
+    pytest.importorskip("fastapi")
+    from fastapi.testclient import TestClient
+    from api.main import app
+    client = TestClient(app)
+    assert client.get("/risk", params={"symbol": "DOGE-USD"}).status_code == 400
+
+
+def test_api_ask_educational():
+    pytest.importorskip("fastapi")
+    from fastapi.testclient import TestClient
+    from api.main import app
+    client = TestClient(app)
+    r = client.post("/ask", json={"question": "What is the latest BTC price and its VaR?"})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["blocked"] is False and body["tools_used"]
+    assert "not investment advice" in body["answer"]

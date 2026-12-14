@@ -1,0 +1,16 @@
+.git
+.gitignore
+.github
+.pytest_cache
+__pycache__
+*.py[cod]
+venv/
+.env
+data/*.db
+data/*.csv
+data/raw/*.csv
+models/
+mlruns/
+chroma_db/
+.ipynb_checkpoints/
+notebooks/figures/

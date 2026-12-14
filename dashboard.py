@@ -13,6 +13,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).parent / "src"))
+from paths import DB_PATH  # noqa: E402
 
 st.set_page_config(page_title="FinSight AI", layout="wide")
 st.title("FinSight AI — Crypto & Fintech Risk Intelligence")
@@ -21,7 +22,7 @@ st.warning("Analysis and learning tool only — NOT investment advice. "
 
 try:
     import sqlite3
-    conn = sqlite3.connect("data/finsight.db")
+    conn = sqlite3.connect(DB_PATH)
     prices = pd.read_sql("SELECT * FROM prices ORDER BY date", conn, parse_dates=["date"])
     conn.close()
 except Exception as e:

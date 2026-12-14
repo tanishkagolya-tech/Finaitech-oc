@@ -1,0 +1,33 @@
+# Optional swap-ins referenced in DECISION_LOG.md / src module docstrings.
+# The core project runs without these: each has a documented lightweight
+# stand-in already wired in (see README "Limitations"). Install only
+# what you want to experiment with, e.g.:
+#   pip install -r requirements-optional.txt
+#
+# FinBERT sentiment instead of lexicon (src/sentiment.py: FinBERTSentiment)
+transformers>=4.35.0
+torch>=2.0.0
+# Dense embeddings instead of TF-IDF vectors (src/rag.py DocumentStore)
+sentence-transformers>=2.2.0
+chromadb>=0.4.0
+faiss-cpu>=1.7.4
+rank-bm25>=0.2.2
+# XGBoost/LightGBM instead of HistGradientBoosting (src/fraud_week34.py)
+xgboost>=2.0.0
+lightgbm>=4.0.0
+imbalanced-learn>=0.11.0
+# SHAP instead of permutation importance (src/fraud_week34.py)
+shap>=0.42.0
+# GARCH via arch instead of scipy MLE (src/volatility_week5.py)
+arch>=6.3.0
+# HMM regimes instead of KMeans (src/risk.py detect_regimes)
+hmmlearn>=0.3.0
+# VADER lexicon instead of mini-lexicon (src/sentiment.py)
+vaderSentiment>=3.3.2
+# Local LLM for the agent loop instead of rule-based routing (src/agent.py)
+ollama>=0.1.0
+# Experiment tracking (not wired into scripts; see DECISION_LOG)
+mlflow>=2.8.0
+python-multipart>=0.0.6
+python-dotenv>=1.0.0
+requests>=2.31.0

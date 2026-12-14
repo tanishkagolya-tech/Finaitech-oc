@@ -19,7 +19,8 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).parent))
-from risk import historical_var, sharpe_ratio, detect_regimes, regime_summary
+from paths import DB_PATH, MODEL_PATH, DOCS_DIR  # noqa: E402
+from risk import historical_var, sharpe_ratio, detect_regimes, regime_summary  # noqa: E402
 from rag import DocumentStore, guardrail_check, DISCLAIMER
 from sentiment import LexiconScorer
 
@@ -31,12 +32,12 @@ def _load_fraud_model():
     global _MODEL
     if _MODEL is None:
         import joblib
-        _MODEL = joblib.load("models/fraud_model.joblib")
+        _MODEL = joblib.load(MODEL_PATH)
     return _MODEL
 
 
 def load_prices(symbol: str) -> pd.Series:
-    conn = sqlite3.connect("data/finsight.db")
+    conn = sqlite3.connect(DB_PATH)
     df = pd.read_sql(
         "SELECT date, close FROM prices WHERE symbol=? ORDER BY date",
         conn, params=[symbol], parse_dates=["date"])
@@ -76,7 +77,7 @@ def tool_get_sentiment(headlines: list[str]) -> dict:
 def tool_search_documents(query: str, k: int = 3) -> list[dict]:
     if not hasattr(tool_search_documents, "_store"):
         store = DocumentStore()
-        for fp in sorted(Path("data/documents").glob("*.txt")):
+        for fp in sorted(DOCS_DIR.glob("*.txt")):
             store.add_documents([(fp.read_text(encoding="utf-8"), fp.stem)])
         tool_search_documents._store = store
     return tool_search_documents._store.search(query, k=k, method="hybrid")

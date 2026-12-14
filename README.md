@@ -45,16 +45,25 @@ Serving Layer    → FastAPI, Docker, MLflow, Streamlit, CI, cloud deploy
 ## Project Structure
 
 ```
-finsight-ai/
-├── data/              # Datasets (SQLite DB, raw files)
-├── notebooks/         # EDA and modeling notebooks
-├── src/               # Core ML/business logic modules
-│   └── risk.py        # Risk metrics, regimes
-├── api/               # FastAPI application
-│   └── routes/        # Route handlers
-├── tests/             # Pytest test suite
-├── requirements.txt
-├── .env               # Environment variables (not committed)
+Finaitech/               # FinSight AI
+├── data/                # SQLite DB (generated), documents/ (RAG corpus), queries.sql, raw/ (generated CSVs)
+├── notebooks/           # EDA/model notebooks, figures/, results/ (JSON outputs per week)
+├── src/                 # Core modules + week scripts
+│   ├── risk.py          # VaR, Sharpe, drawdown, regimes
+│   ├── sentiment.py     # lexicon / TF-IDF / FinBERT (optional) scorers
+│   ├── rag.py           # hybrid retrieval + guardrails + citations
+│   ├── agent.py         # tool-calling analyst agent
+│   ├── paths.py         # repo-root anchored DB/model/doc paths (env-overridable)
+│   ├── generate_synthetic_data.py / regen_fraud_data.py / setup_db.py  # data pipeline
+│   ├── fraud_week34.py / volatility_week5.py / risk_week6.py           # modeling weeks
+│   ├── sentiment_week7.py / rag_week89.py / agent_week10.py            # NLP/RAG/agent weeks
+│   └── download_data.py # real yfinance + Kaggle download path
+├── api/
+│   └── main.py          # FastAPI app (/, /health, /risk, /fraud/score, /sentiment, /ask)
+├── dashboard.py         # Streamlit dashboard
+├── tests/               # Pytest suite (conftest.py bootstraps DB+model on fresh clones)
+├── Dockerfile / requirements.txt / requirements-optional.txt
+├── .env.example         # copy to .env if you need overrides (no secrets required)
 └── README.md
 ```
 
@@ -69,21 +78,27 @@ finsight-ai/
 
 ```bash
 # Clone repository
-git clone https://github.com/<username>/finsight-ai.git
-cd finsight-ai
+git clone https://github.com/tanishkagolya-tech/Finaitech-oc.git
+cd Finaitech-oc
 
 # Create virtual environment
 python -m venv venv
 source venv/bin/activate  # Windows: venv\Scripts\activate
 
-# Install dependencies
+# Install dependencies (core only; heavy swap-ins in requirements-optional.txt)
 pip install -r requirements.txt
 
-# Download data
-python src/download_data.py
+# Generate dev data + database (synthetic; swap in src/download_data.py for real data)
+python src/generate_synthetic_data.py   # BTC/ETH prices -> data/raw/
+python src/regen_fraud_data.py          # fraud transactions -> data/raw/creditcard.csv
+python src/setup_db.py                  # -> data/finsight.db
 
-# Initialize database
-python src/setup_db.py
+# Train the fraud model used by the API/agent
+python src/fraud_week34.py              # -> models/fraud_model.joblib
+
+# Run the test suite (19 tests; on a fresh clone tests/conftest.py can
+# also bootstrap the DB + a quick model automatically)
+python -m pytest tests/ -q
 ```
 
 ## Week-by-Week Progress
@@ -98,8 +113,9 @@ python src/setup_db.py
 - [x] **Week 8**: RAG retrieval (vector/BM25/hybrid, hit@5 + MRR)
 - [x] **Week 9**: RAG generation + guardrails (advice refusal, citations)
 - [x] **Week 10**: Analyst agent (tool-calling loop, 15/15 tests pass)
-- [x] **Week 11**: FastAPI + Docker + Streamlit + 15 pytest tests (all pass)
+- [x] **Week 11**: FastAPI + Docker + Streamlit + 19 pytest tests (all pass)
 - [x] **Week 12**: CI (GitHub Actions), notebooks, this README
+- [x] **Hardening**: fresh-clone runnable (test bootstrap, Docker builds data+model in-image), repo-root path anchoring (`src/paths.py`), trimmed core `requirements.txt` (+ `requirements-optional.txt` for heavy swap-ins), MIT `LICENSE`
 
 ## Results (measured on dev synthetic data — see Limitations)
 
@@ -169,17 +185,18 @@ Small corpus inflates these numbers; methodology (metrics, fusion, citations) is
 ## Running the API & Dashboard
 
 ```bash
-# API (FastAPI)
+# API (FastAPI) — run from the repo root; paths are anchored there regardless
 uvicorn api.main:app --host 0.0.0.0 --port 8000
-# Endpoints: GET /health, GET /risk?symbol=BTC-USD, POST /fraud/score, POST /sentiment, POST /ask
+# Endpoints: GET / (endpoint index), GET /health, GET /risk?symbol=BTC-USD,
+#            POST /fraud/score, POST /sentiment, POST /ask
 
 # Dashboard (Streamlit)
 streamlit run dashboard.py
 
-# Tests
+# Tests (fresh clone works out of the box — conftest bootstraps DB + quick model)
 python -m pytest tests/ -q
 
-# Docker
+# Docker (image generates the dev DB + fraud model during build; no host artifacts needed)
 docker build -t finsight-ai .
 docker run -p 8000:8000 finsight-ai
 ```

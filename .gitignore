@@ -1,0 +1,52 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+
+# Data (large files)
+data/*.db
+data/*.csv
+data/raw/*.csv
+!data/raw/.gitkeep
+!data/queries.sql
+
+# Models
+*.pkl
+*.joblib
+*.h5
+models/
+
+# MLflow
+mlruns/
+mlartifacts/
+
+# Vector DB
+chroma_db/
+faiss_index/
+*.index
+
+# Environment
+.env
+.env.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Jupyter
+.ipynb_checkpoints/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/

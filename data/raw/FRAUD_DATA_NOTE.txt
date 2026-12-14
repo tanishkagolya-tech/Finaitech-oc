@@ -1,0 +1,5 @@
+SYNTHETIC DATASET - GENERATED FOR DEVELOPMENT
+==================================================
+This is a synthetic dataset mimicking Kaggle Credit Card Fraud.
+Replace with real Kaggle data for final results.
+Generated: 2026-12-14T13:13:16.335284

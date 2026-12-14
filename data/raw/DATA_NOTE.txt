@@ -1,0 +1,8 @@
+SYNTHETIC PRICE DATA
+==================================================
+Bitcoin/Ethereum prices generated with:
+- GARCH(1,1) volatility clustering
+- Fat-tailed shocks (Student-t)
+- Occasional jumps
+
+To use real data: pip install yfinance then run src/download_data.py
